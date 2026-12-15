@@ -11,6 +11,7 @@ import '../services/vocab_store.dart';
 import '../widgets/absorbing_shared.dart' show fmtTime;
 import '../widgets/expressive.dart';
 import '../widgets/overlay_toast.dart';
+import 'comprehension_screen.dart';
 import 'language_learning_settings_screen.dart';
 
 /// The words saved from the live transcript, newest first, each with the
@@ -102,6 +103,12 @@ class _VocabScreenState extends State<VocabScreen> {
                   PopupMenuItem(value: 'audio', child: Text(l.learnExportAnkiAudio)),
                   PopupMenuItem(value: 'text', child: Text(l.learnExportAnkiNoAudio)),
                 ],
+              ),
+              IconButton(
+                icon: const Icon(Icons.insights_rounded),
+                tooltip: l.learnComprehension,
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const ComprehensionScreen())),
               ),
               IconButton(
                 icon: const Icon(Icons.settings_outlined),

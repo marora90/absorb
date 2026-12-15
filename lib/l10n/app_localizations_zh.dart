@@ -15988,4 +15988,65 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get learnWordDeleted => 'Removed from vocabulary';
+
+  @override
+  String get learnShadowing => 'Shadowing: pause after each sentence';
+
+  @override
+  String get learnShadowYourTurn => 'Your turn: say it back';
+
+  @override
+  String get learnMarkKnown => 'I know this word';
+
+  @override
+  String learnMarkedKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count words marked as known. Tap to undo',
+      one: '1 word marked as known. Tap to undo',
+      zero: 'All these words were known already',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnHighlightUnknown => 'Underline words you don\'t know yet';
+
+  @override
+  String get learnHighlightUnknownHint =>
+      'Dotted: not known yet. Solid: in your vocabulary. Long-press a sentence to mark all its words as known.';
+
+  @override
+  String learnKnownCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count known words',
+      one: '1 known word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnComprehension => 'How much you understand';
+
+  @override
+  String learnChapterKnown(String percent) {
+    return '$percent known';
+  }
+
+  @override
+  String get learnComprehensionHint =>
+      'The share of the words in each chapter\'s transcript that you know. Only the parts transcribed so far count.';
+
+  @override
+  String get learnNotTranscribed => 'Not transcribed yet';
+
+  @override
+  String get learnTopUnknown => 'Most common words you don\'t know yet';
+
+  @override
+  String get learnComprehensionNoBook =>
+      'Play a book with the live transcript on to see this.';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/audio_player_service.dart';
 import '../services/dictionary_service.dart';
+import '../services/known_words.dart';
 import '../services/learning_controller.dart';
 import '../services/learning_settings.dart';
 import '../services/sentence_translator.dart';
@@ -116,6 +117,8 @@ class _LearnWordSheetState extends State<LearnWordSheet> {
     final def = result?.status == DictionaryStatus.found
         ? result!.meanings.firstOrNull?.definitions.firstOrNull?.definition
         : null;
+    // Saving it means learning it: it can't be known as well.
+    await KnownWords.instance.setKnown(_language, _word, false);
     final entry = await VocabStore.instance.add(VocabEntry(
       id: DateTime.now().microsecondsSinceEpoch.toRadixString(36),
       word: _word,
@@ -198,7 +201,29 @@ class _LearnWordSheetState extends State<LearnWordSheet> {
                       onPressed: () => _save(result),
                     ),
                   ]),
-                  const SizedBox(height: 12),
+                  AnimatedBuilder(
+                    animation: KnownWords.instance,
+                    builder: (context, _) {
+                      final known =
+                          KnownWords.instance.isKnown(_language, _word);
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilterChip(
+                          avatar: Icon(
+                              known
+                                  ? Icons.check_circle_rounded
+                                  : Icons.check_circle_outline_rounded,
+                              size: 18),
+                          showCheckmark: false,
+                          label: Text(l.learnMarkKnown),
+                          selected: known,
+                          onSelected: (v) => KnownWords.instance
+                              .setKnown(_language, _word, v),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
                   // The sentence, with its translation and replay.
                   Container(
                     width: double.infinity,

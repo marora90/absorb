@@ -137,6 +137,16 @@ class TranscriptLineStore {
     return null;
   }
 
+  /// The cached lines starting in [from, to), for summing up a chapter.
+  List<TranscriptLine> linesBetween(String key, double from, double to) {
+    final lines = _cache[key];
+    if (lines == null) return const [];
+    return [
+      for (final l in lines)
+        if (l.start >= from && l.start < to && l.text.trim().isNotEmpty) l,
+    ];
+  }
+
   /// The last line with words that starts before [start], within [within]
   /// seconds of it - the sentence before the one starting at [start].
   TranscriptLine? lineBefore(String key, double start, {double within = 30}) {

@@ -23,6 +23,7 @@ class LearningSettings extends ChangeNotifier {
   static const _kSourceLang = 'learnSourceLang';
   static const _kTargetLang = 'learnTargetLang';
   static const _kPauseOnLookup = 'learnPauseOnLookup';
+  static const _kHighlightUnknown = 'learnHighlightUnknown';
 
   bool _loaded = false;
 
@@ -34,6 +35,9 @@ class LearningSettings extends ChangeNotifier {
 
   /// Pause the book while a word's definition is open.
   bool pauseOnLookup = true;
+
+  /// Underline the transcript's words that aren't marked known yet.
+  bool highlightUnknown = true;
 
   TranslationProvider provider = TranslationProvider.myMemory;
   String libreUrl = '';
@@ -56,6 +60,7 @@ class LearningSettings extends ChangeNotifier {
     enabled = p.getBool(_kEnabled) ?? false;
     alwaysTranslate = p.getBool(_kAlwaysTranslate) ?? false;
     pauseOnLookup = p.getBool(_kPauseOnLookup) ?? true;
+    highlightUnknown = p.getBool(_kHighlightUnknown) ?? true;
     provider = TranslationProvider.values.firstWhere(
         (v) => v.name == p.getString(_kProvider),
         orElse: () => TranslationProvider.myMemory);
@@ -77,6 +82,8 @@ class LearningSettings extends ChangeNotifier {
   Future<void> setEnabled(bool v) => _setBool(_kEnabled, v, () => enabled = v);
   Future<void> setAlwaysTranslate(bool v) =>
       _setBool(_kAlwaysTranslate, v, () => alwaysTranslate = v);
+  Future<void> setHighlightUnknown(bool v) =>
+      _setBool(_kHighlightUnknown, v, () => highlightUnknown = v);
   Future<void> setPauseOnLookup(bool v) =>
       _setBool(_kPauseOnLookup, v, () => pauseOnLookup = v);
 

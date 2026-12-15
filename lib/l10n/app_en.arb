@@ -8268,5 +8268,21 @@
   "learnTranslateFailed": "Couldn't translate this sentence.",
   "learnSentence": "Sentence",
   "learnPlayFromHere": "Play from here",
-  "learnWordDeleted": "Removed from vocabulary"
+  "learnWordDeleted": "Removed from vocabulary",
+  "learnShadowing": "Shadowing: pause after each sentence",
+  "learnShadowYourTurn": "Your turn: say it back",
+  "learnMarkKnown": "I know this word",
+  "learnMarkedKnown": "{count, plural, =0{All these words were known already} =1{1 word marked as known. Tap to undo} other{{count} words marked as known. Tap to undo}}",
+  "@learnMarkedKnown": {"placeholders": {"count": {"type": "int"}}},
+  "learnHighlightUnknown": "Underline words you don't know yet",
+  "learnHighlightUnknownHint": "Dotted: not known yet. Solid: in your vocabulary. Long-press a sentence to mark all its words as known.",
+  "learnKnownCount": "{count, plural, =1{1 known word} other{{count} known words}}",
+  "@learnKnownCount": {"placeholders": {"count": {"type": "int"}}},
+  "learnComprehension": "How much you understand",
+  "learnChapterKnown": "{percent} known",
+  "@learnChapterKnown": {"placeholders": {"percent": {"type": "String"}}},
+  "learnComprehensionHint": "The share of the words in each chapter's transcript that you know. Only the parts transcribed so far count.",
+  "learnNotTranscribed": "Not transcribed yet",
+  "learnTopUnknown": "Most common words you don't know yet",
+  "learnComprehensionNoBook": "Play a book with the live transcript on to see this."
 }

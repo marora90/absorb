@@ -97,6 +97,19 @@ class VocabStore extends ChangeNotifier {
 
   List<VocabEntry> get entries => List.unmodifiable(_entries);
 
+  Set<String>? _words;
+
+  /// Whether [normalized] (lowercase, no punctuation) is a saved word.
+  bool hasWord(String normalized) => (_words ??= {
+        for (final e in _entries) e.word.toLowerCase(),
+      }).contains(normalized);
+
+  @override
+  void notifyListeners() {
+    _words = null;
+    super.notifyListeners();
+  }
+
   Future<File?> _file() async {
     if (kIsWeb) return null;
     final base = await getApplicationSupportDirectory();

@@ -29,6 +29,58 @@ class LearningController extends ChangeNotifier {
 
   Timer? _watch;
 
+  /// Shadowing: the book pauses after every sentence for about as long as
+  /// the sentence took, so you can say it back, then carries on by itself.
+  bool _shadowing = false;
+  bool get shadowing => _shadowing;
+
+  /// The sentence shadowing is waiting to finish, the one it last paused
+  /// after, and the timer that picks the book back up.
+  TranscriptLine? _shadowLine;
+  double? _shadowPausedAfter;
+  Timer? _shadowResume;
+
+  /// True while shadowing has the book paused for you to repeat a sentence.
+  bool get shadowPaused => _shadowResume != null;
+
+  /// How long to leave for repeating a sentence: its own length and a bit,
+  /// since saying it back is slower than hearing it.
+  @visibleForTesting
+  static Duration shadowGap(TranscriptLine l, {double speed = 1}) {
+    final spoken = (lineEnd(l) - l.start) / (speed <= 0 ? 1 : speed);
+    final secs = (spoken * 1.3 + 0.8).clamp(2.0, 15.0);
+    return Duration(milliseconds: (secs * 1000).round());
+  }
+
+  Future<void> toggleShadowing() async {
+    _shadowing = !_shadowing;
+    _shadowLine = null;
+    _shadowPausedAfter = null;
+    final resume = _shadowResume;
+    _shadowResume = null;
+    resume?.cancel();
+    if (_shadowing) {
+      _ensureWatch();
+    } else {
+      _stopWatchIfIdle();
+      // Turned off during a pause: carry on rather than leave it stopped.
+      if (resume != null && !AudioPlayerService().isPlaying) {
+        await AudioPlayerService().play();
+      }
+    }
+    notifyListeners();
+  }
+
+  /// Skip the rest of a shadowing pause.
+  Future<void> resumeNow() async {
+    final t = _shadowResume;
+    if (t == null) return;
+    t.cancel();
+    _shadowResume = null;
+    notifyListeners();
+    await AudioPlayerService().play();
+  }
+
   /// The language the playing item is narrated in, as a language code: what
   /// Whisper detected or the book is tagged with, else the learning setting.
   String? currentLanguage() {
@@ -105,6 +157,11 @@ class LearningController extends ChangeNotifier {
   Future<void> reset() async {
     final restore = _restoreSpeed;
     _loop = null;
+    _shadowing = false;
+    _shadowLine = null;
+    _shadowPausedAfter = null;
+    _shadowResume?.cancel();
+    _shadowResume = null;
     _slowLine = null;
     _restoreSpeed = null;
     _watch?.cancel();
@@ -118,7 +175,7 @@ class LearningController extends ChangeNotifier {
   }
 
   void _stopWatchIfIdle() {
-    if (_loop == null && _slowLine == null) {
+    if (_loop == null && _slowLine == null && !_shadowing) {
       _watch?.cancel();
       _watch = null;
     }
@@ -164,6 +221,51 @@ class LearningController extends ChangeNotifier {
         }
       }
     }
+    if (_shadowing && _loop == null) await _shadowTick(heard);
     _stopWatchIfIdle();
+  }
+
+  Future<void> _shadowTick(double heard) async {
+    final player = AudioPlayerService();
+    if (_shadowResume != null) {
+      // Played on by hand during the pause: the pause is over.
+      if (player.isPlaying) {
+        _shadowResume!.cancel();
+        _shadowResume = null;
+        notifyListeners();
+      }
+      return;
+    }
+    if (!player.isPlaying) return;
+    // Gone back before the sentence last paused after: pause after it again.
+    final after = _shadowPausedAfter;
+    if (after != null && heard < after - 0.5) _shadowPausedAfter = null;
+    final line = _shadowLine;
+    if (line != null && _shadowPausedAfter != line.start) {
+      // Jumped away from it (a seek): don't pause for a sentence not heard.
+      if (heard > lineEnd(line) + 3 || heard < line.start - 1) {
+        _shadowLine = null;
+        return;
+      }
+      // The transcript moves on to the next sentence a beat before this
+      // one's last word is done, so this one is held until it really is.
+      if (heard < lineEnd(line)) return;
+    } else {
+      final cur = LyricsService.instance.current;
+      if (cur != null && !cur.approx && cur.start != _shadowPausedAfter) {
+        _shadowLine = cur;
+      }
+      return;
+    }
+    _shadowPausedAfter = line.start;
+    await player.pause();
+    _shadowResume = Timer(shadowGap(line, speed: player.speed), () {
+      _shadowResume = null;
+      notifyListeners();
+      if (_shadowing && !AudioPlayerService().isPlaying) {
+        AudioPlayerService().play();
+      }
+    });
+    notifyListeners();
   }
 }

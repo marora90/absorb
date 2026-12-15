@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/learning_settings.dart';
 import '../services/vocab_store.dart';
+import 'comprehension_screen.dart';
 import 'vocab_screen.dart';
 
 /// Settings for the learning tools on the live transcript.
@@ -110,6 +111,12 @@ class _LanguageLearningSettingsScreenState
                     value: _s.alwaysTranslate,
                     onChanged: _s.setAlwaysTranslate,
                   ),
+                  SwitchListTile(
+                    title: Text(l.learnHighlightUnknown),
+                    subtitle: Text(l.learnHighlightUnknownHint, style: hint),
+                    value: _s.highlightUnknown,
+                    onChanged: _s.setHighlightUnknown,
+                  ),
                   ListTile(
                     leading: const Icon(Icons.style_outlined),
                     title: Text(l.learnVocabList),
@@ -118,6 +125,13 @@ class _LanguageLearningSettingsScreenState
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const VocabScreen())),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.insights_rounded),
+                    title: Text(l.learnComprehension),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => const ComprehensionScreen())),
                   ),
                   const Divider(),
                   ListTile(

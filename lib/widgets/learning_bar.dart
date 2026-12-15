@@ -141,6 +141,30 @@ class _LearningBarState extends State<LearningBar> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (ctl.shadowPaused)
+          GestureDetector(
+            onTap: ctl.resumeNow,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: ink.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.mic_none_rounded, size: 15, color: ink),
+                const SizedBox(width: 6),
+                Text(l.learnShadowYourTurn,
+                    style: TextStyle(
+                        color: ink,
+                        fontSize: widget.compact ? 12 : 13,
+                        fontWeight: FontWeight.w600)),
+                const SizedBox(width: 6),
+                Icon(Icons.skip_next_rounded,
+                    size: 15, color: ink.withValues(alpha: 0.7)),
+              ]),
+            ),
+          ),
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
           alignment: Alignment.topCenter,
@@ -174,6 +198,9 @@ class _LearningBarState extends State<LearningBar> {
                 on: ctl.slowReplaying),
             button(Icons.repeat_one_rounded, l.learnLoop, ctl.toggleLoop,
                 on: ctl.looping != null),
+            button(Icons.record_voice_over_rounded, l.learnShadowing,
+                ctl.toggleShadowing,
+                on: ctl.shadowing),
             button(Icons.translate_rounded,
                 _revealed ? l.learnHideTranslation : l.learnShowTranslation,
                 _toggleTranslation,

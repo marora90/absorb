@@ -7,9 +7,12 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/audio_player_service.dart';
 import '../services/learning_controller.dart';
+import '../services/known_words.dart';
 import '../services/learning_settings.dart';
 import '../services/lyrics_service.dart';
 import '../services/transcript_line_store.dart';
+import '../services/vocab_store.dart';
+import 'overlay_toast.dart';
 import 'learn_word_sheet.dart';
 import 'learning_bar.dart';
 
@@ -92,9 +95,30 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
   void initState() {
     super.initState();
     LearningSettings.instance.ensureLoaded();
+    KnownWords.instance.ensureLoaded();
+    VocabStore.instance.ensureLoaded();
   }
 
   bool get _learning => LearningSettings.instance.enabled;
+
+  /// Long press on a sentence: every word in it that isn't saved to the
+  /// vocabulary is marked known - the quick way through the words you knew
+  /// all along. The toast undoes it.
+  Future<void> _markLineKnown(BuildContext context, TranscriptLine line) async {
+    final l = AppLocalizations.of(context)!;
+    final lang = LearningController.instance.currentLanguage();
+    final saved = {
+      for (final w in line.words)
+        if (VocabStore.instance.hasWord(KnownWords.normalize(w)))
+          KnownWords.normalize(w),
+    };
+    final added =
+        await KnownWords.instance.markAll(lang, line.words, except: saved);
+    if (!context.mounted) return;
+    showOverlayToast(context, l.learnMarkedKnown(added.length),
+        icon: Icons.done_all_rounded,
+        onTap: () => KnownWords.instance.unmarkAll(lang, added));
+  }
 
   /// Makes a transcript line's words tappable for the learning tools: a tap
   /// finds the word under the finger by laying the text out the same way it
@@ -106,6 +130,7 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
     return LayoutBuilder(
       builder: (context, box) => GestureDetector(
         behavior: HitTestBehavior.opaque,
+        onLongPress: () => _markLineKnown(context, line),
         onTapUp: (d) {
           final tp = TextPainter(
             text: TextSpan(text: text, style: style),
@@ -191,11 +216,62 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
   /// one being spoken rolls into it from the left, the rest wait a shade
   /// back. Plain text when the line has no word timing (older cached lines)
   /// or word tracking is off.
+  /// The language the words are looked up and marked known in, settled
+  /// once per build.
+  String? _language;
+
+  /// How a word is underlined for the learner: dotted while unknown, solid
+  /// in the read-along color once saved to the vocabulary, plain when known.
+  TextStyle? _decor(String word) {
+    if (!_learning || !LearningSettings.instance.highlightUnknown) return null;
+    switch (KnownWords.instance.statusOf(_language, word)) {
+      case WordStatus.known:
+        return null;
+      case WordStatus.learning:
+        return TextStyle(
+          decoration: TextDecoration.underline,
+          decorationColor: readableOn(
+              Color(LyricsService.instance.readAlongColor),
+              widget.surface ?? Colors.black),
+          decorationThickness: 2,
+        );
+      case WordStatus.unknown:
+        return TextStyle(
+          decoration: TextDecoration.underline,
+          decorationStyle: TextDecorationStyle.dotted,
+          decorationColor: _ink.withValues(alpha: 0.5),
+        );
+    }
+  }
+
+  bool get _decorating =>
+      _learning && LearningSettings.instance.highlightUnknown;
+
+  /// [text] as a run of words, each underlined for the learner. Joined with
+  /// single spaces, the same string [_measure] and word taps lay out.
+  Widget _decorated(String text, TextStyle style, {int? maxLines}) {
+    final words =
+        text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    return Text.rich(
+      TextSpan(children: [
+        for (var i = 0; i < words.length; i++)
+          TextSpan(
+              text: i == words.length - 1 ? words[i] : '${words[i]} ',
+              style: _decor(words[i])),
+      ]),
+      textAlign: TextAlign.center,
+      maxLines: maxLines,
+      overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
+      style: style,
+    );
+  }
+
   Widget _spoken(LyricsService svc, String text, double size, {int? maxLines}) {
     final style = _base(size).copyWith(color: _ink);
     final index = svc.currentWordIndex;
     final words = svc.current?.words ?? const <String>[];
     if (index < 0 || index >= words.length) {
+      if (_decorating) return _decorated(text, style, maxLines: maxLines);
       return Text(
         text,
         textAlign: TextAlign.center,
@@ -212,17 +288,18 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
       rest: _ink.withValues(alpha: 0.8),
       style: style,
       maxLines: maxLines,
+      decor: _decorating ? [for (final w in words) _decor(w)] : null,
     );
   }
 
-  Widget _quiet(String text, double size) => Text(
-        text,
-        textAlign: TextAlign.center,
-        style: _base(size).copyWith(
-          color: _inkQuiet,
-          fontWeight: FontWeight.w500,
-        ),
-      );
+  Widget _quiet(String text, double size) {
+    final style = _base(size).copyWith(
+      color: _inkQuiet,
+      fontWeight: FontWeight.w500,
+    );
+    if (_decorating) return _decorated(text, style);
+    return Text(text, textAlign: TextAlign.center, style: style);
+  }
 
   /// A page of sentences starting at [anchor]: as many as fit whole in
   /// [maxHeight]. The first is always included even when it is taller than the
@@ -447,6 +524,8 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
         LyricsService.instance,
         LearningSettings.instance,
         LearningController.instance,
+        KnownWords.instance,
+        VocabStore.instance,
       ]),
       builder: (context, _) {
         final svc = LyricsService.instance;
@@ -456,6 +535,8 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
         }
         _scaler = MediaQuery.textScalerOf(context);
         final learning = _learning;
+        _language =
+            learning ? LearningController.instance.currentLanguage() : null;
         final line = svc.current?.text.trim() ?? '';
         // The initial runway build shows its progress even when the playhead
         // is inside saved coverage - lines are held back until the gate opens.
@@ -618,8 +699,11 @@ class _RollingLine extends StatefulWidget {
     required this.rest,
     required this.style,
     this.maxLines,
+    this.decor,
   });
 
+  /// Per-word underline for the learning tools, or null for none.
+  final List<TextStyle?>? decor;
   final List<String> words;
   final int index;
   final Color accent;
@@ -662,7 +746,8 @@ class _RollingLineState extends State<_RollingLine>
         for (var i = 0; i < widget.words.length; i++)
           TextSpan(
             text: _piece(i),
-            style: TextStyle(color: i < widget.index ? widget.accent : widget.rest),
+            style: TextStyle(color: i < widget.index ? widget.accent : widget.rest)
+                .merge(widget.decor?[i]),
           ),
       ]),
       textAlign: TextAlign.center,

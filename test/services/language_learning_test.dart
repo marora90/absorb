@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:absorb/services/dictionary_service.dart';
+import 'package:absorb/services/known_words.dart';
 import 'package:absorb/services/learning_controller.dart';
 import 'package:absorb/services/sentence_translator.dart';
 import 'package:absorb/services/transcript_line_store.dart';
@@ -149,6 +150,43 @@ void main() {
       expect(cells[1], 'Sacó su <b>varita</b> mágica.');
       expect(cells[4], '[sound:absorb_a1.m4a]');
       expect(cells[6], 'absorb es');
+    });
+  });
+
+  group('shadowing', () {
+    test('the pause is about as long as the sentence, within limits', () {
+      const short = TranscriptLine(0, 1, 'Sí.', wordStarts: [0]);
+      expect(LearningController.shadowGap(short), const Duration(seconds: 2));
+      const mid = TranscriptLine(10, 14, 'Uno dos tres.', wordStarts: [10, 11, 13]);
+      // spoken 3.6s -> 3.6 * 1.3 + 0.8
+      expect(LearningController.shadowGap(mid).inMilliseconds, 5480);
+      // faster playback, shorter sentence in real time
+      expect(LearningController.shadowGap(mid, speed: 2).inMilliseconds, 3140);
+      const long = TranscriptLine(0, 40, 'x', wordStarts: [0, 30]);
+      expect(LearningController.shadowGap(long), const Duration(seconds: 15));
+    });
+  });
+
+  group('known words', () {
+    test('normalizes the way the transcript shows words', () {
+      expect(KnownWords.normalize('¿Qué'), 'qué');
+      expect(KnownWords.countable(KnownWords.normalize('1997,')), isFalse);
+      expect(KnownWords.countable('harry'), isTrue);
+    });
+    test('comprehension counts every occurrence, ranks unknowns by frequency', () {
+      const lines = [
+        TranscriptLine(0, 3, '—¿Qué dijo Harry?'),
+        TranscriptLine(3, 6, 'Harry dijo que sí, que sí.'),
+        TranscriptLine(6, 9, 'ignorado', approx: true),
+      ];
+      final known = {'que', 'sí'};
+      final c = Comprehension.of(lines, known.contains);
+      expect(c.words, 9);
+      expect(c.known, 4);
+      expect(c.ratio, closeTo(4 / 9, 1e-9));
+      expect(c.unknown.take(2).toSet(), {'dijo', 'harry'});
+      expect(c.unknown, contains('qué'));
+      expect(c.unknown, isNot(contains('ignorado')));
     });
   });
 }

@@ -27190,6 +27190,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed from vocabulary'**
   String get learnWordDeleted;
+
+  /// No description provided for @learnShadowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadowing: pause after each sentence'**
+  String get learnShadowing;
+
+  /// No description provided for @learnShadowYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn: say it back'**
+  String get learnShadowYourTurn;
+
+  /// No description provided for @learnMarkKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'I know this word'**
+  String get learnMarkKnown;
+
+  /// No description provided for @learnMarkedKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All these words were known already} =1{1 word marked as known. Tap to undo} other{{count} words marked as known. Tap to undo}}'**
+  String learnMarkedKnown(int count);
+
+  /// No description provided for @learnHighlightUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline words you don\'t know yet'**
+  String get learnHighlightUnknown;
+
+  /// No description provided for @learnHighlightUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted: not known yet. Solid: in your vocabulary. Long-press a sentence to mark all its words as known.'**
+  String get learnHighlightUnknownHint;
+
+  /// No description provided for @learnKnownCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 known word} other{{count} known words}}'**
+  String learnKnownCount(int count);
+
+  /// No description provided for @learnComprehension.
+  ///
+  /// In en, this message translates to:
+  /// **'How much you understand'**
+  String get learnComprehension;
+
+  /// No description provided for @learnChapterKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} known'**
+  String learnChapterKnown(String percent);
+
+  /// No description provided for @learnComprehensionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The share of the words in each chapter\'s transcript that you know. Only the parts transcribed so far count.'**
+  String get learnComprehensionHint;
+
+  /// No description provided for @learnNotTranscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not transcribed yet'**
+  String get learnNotTranscribed;
+
+  /// No description provided for @learnTopUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Most common words you don\'t know yet'**
+  String get learnTopUnknown;
+
+  /// No description provided for @learnComprehensionNoBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a book with the live transcript on to see this.'**
+  String get learnComprehensionNoBook;
 }
 
 class _AppLocalizationsDelegate
