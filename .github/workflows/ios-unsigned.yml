@@ -1,0 +1,58 @@
+name: iOS unsigned build
+
+# Builds an unsigned .ipa for testing on your own iPhone. It needs no Apple
+# keys or secrets: install the file with Sideloadly or AltStore, which sign
+# it with your own Apple ID as they install it.
+#
+# Runs on a push to the language-learning-tools branch, or by hand from the
+# Actions tab. The .ipa is attached to the run as an artifact.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [language-learning-tools]
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select latest Xcode
+        run: |
+          LATEST_XCODE=$(ls /Applications/ | grep -E '^Xcode_[0-9]+(\.[0-9]+)?(\.app)?$' | sort -V | tail -1)
+          echo "Selecting: $LATEST_XCODE"
+          sudo xcode-select -s "/Applications/$LATEST_XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Read Flutter version
+        id: flutter
+        run: echo "version=$(tr -d '[:space:]' < .flutter-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.flutter.outputs.version }}
+          channel: stable
+          cache: true
+
+      - name: Build app without signing
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+
+      - name: Package IPA
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+/-/')
+          SHA=$(git rev-parse --short HEAD)
+          mkdir -p out/Payload
+          cp -R build/ios/iphoneos/Runner.app out/Payload/
+          (cd out && zip -qry "absorb-${VERSION}-${SHA}-unsigned.ipa" Payload)
+          ls -la out/*.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: absorb-unsigned-ipa
+          path: out/*.ipa
+          retention-days: 14
