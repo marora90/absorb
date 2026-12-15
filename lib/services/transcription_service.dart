@@ -236,6 +236,13 @@ class TranscriptionService {
     return named;
   }
 
+  /// The language an item is narrated in, as a Whisper code: the one Whisper
+  /// detected, or the book's metadata tag. Null when neither is known yet.
+  String? languageFor(String? itemId) {
+    final code = _langFor(itemId);
+    return code == 'auto' ? null : code;
+  }
+
   void _rememberMetadataLanguage(String itemId, String code) {
     if (_metadataLang.containsKey(itemId)) return;
     _metadataLang[itemId] = code;

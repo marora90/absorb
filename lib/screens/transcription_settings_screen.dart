@@ -8,6 +8,7 @@ import '../services/lyrics_service.dart';
 import '../services/sync_point_store.dart';
 import '../services/transcript_line_store.dart';
 import '../widgets/overlay_toast.dart';
+import 'language_learning_settings_screen.dart';
 
 /// Colors the spoken words can be painted in. Vivid enough to read on the
 /// light, sepia and dark reader pages alike, and over cover art.
@@ -408,6 +409,16 @@ class _TranscriptionSettingsScreenState
                         _colorSwatch(c, cs),
                     ],
                   ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.translate_rounded),
+                  title: Text(l.learnTitle),
+                  subtitle: Text(l.learnSettingsSubtitle,
+                      style: tt.bodySmall
+                          ?.copyWith(color: cs.onSurfaceVariant, height: 1.35)),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const LanguageLearningSettingsScreen())),
                 ),
                 ListTile(
                   title: Text(l.lyricsClearCache),

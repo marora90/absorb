@@ -6,8 +6,12 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/audio_player_service.dart';
+import '../services/learning_controller.dart';
+import '../services/learning_settings.dart';
 import '../services/lyrics_service.dart';
 import '../services/transcript_line_store.dart';
+import 'learn_word_sheet.dart';
+import 'learning_bar.dart';
 
 /// Live transcript on the player cover.
 ///
@@ -58,7 +62,69 @@ Color readableOn(Color color, Color background) {
   return c;
 }
 
+/// The whitespace-separated word of [text] that the character at [offset]
+/// belongs to, or null when [offset] falls on a space or outside the text.
+@visibleForTesting
+String? wordAtOffset(String text, int offset) {
+  if (offset < 0 || offset > text.length) return null;
+  bool space(int i) => RegExp(r'\s').hasMatch(text[i]);
+  // A tap on the right half of a word's last letter lands past it.
+  var at = offset;
+  if (at == text.length || space(at)) {
+    if (at > 0 && !space(at - 1)) {
+      at -= 1;
+    } else {
+      return null;
+    }
+  }
+  var start = at, end = at;
+  while (start > 0 && !space(start - 1)) {
+    start--;
+  }
+  while (end < text.length && !space(end)) {
+    end++;
+  }
+  return text.substring(start, end);
+}
+
 class _LyricsOverlayState extends State<LyricsOverlay> {
+  @override
+  void initState() {
+    super.initState();
+    LearningSettings.instance.ensureLoaded();
+  }
+
+  bool get _learning => LearningSettings.instance.enabled;
+
+  /// Makes a transcript line's words tappable for the learning tools: a tap
+  /// finds the word under the finger by laying the text out the same way it
+  /// is drawn, and opens it in the word sheet.
+  Widget _tappable(TranscriptLine line, Widget child, TextStyle style,
+      {int? maxLines}) {
+    if (!_learning) return child;
+    final text = line.words.join(' ');
+    return LayoutBuilder(
+      builder: (context, box) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (d) {
+          final tp = TextPainter(
+            text: TextSpan(text: text, style: style),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
+            maxLines: maxLines,
+            textScaler: _scaler,
+          )..layout(maxWidth: box.maxWidth);
+          // The line's box is exactly as wide as the laid-out text, so the
+          // tap's position maps straight onto the painter.
+          final pos = tp.getPositionForOffset(d.localPosition);
+          final word = wordAtOffset(text, pos.offset);
+          if (word != null) showLearnWordSheet(context, word, line);
+        },
+        child: child,
+      ),
+    );
+  }
+
   /// Start time of the first sentence on the page being shown. Kept here so
   /// the page holds still while the narration moves down it, instead of
   /// re-centring on every sentence.
@@ -197,10 +263,13 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
       page = _fit(key, anchor, maxWidth, maxHeight, style);
     }
     _pageStart = anchor;
+    final quietStyle = _base(size).copyWith(fontWeight: FontWeight.w500);
     if (page.isEmpty) {
       return current.approx
-          ? _quiet(current.text.trim(), size)
-          : _spoken(svc, current.text.trim(), size, maxLines: 4);
+          ? _tappable(current, _quiet(current.text.trim(), size), quietStyle)
+          : _tappable(current,
+              _spoken(svc, current.text.trim(), size, maxLines: 4), style,
+              maxLines: 4);
     }
     final tall = page.length == 1 &&
         _measure(page.first.text.trim(), style, maxWidth) > maxHeight;
@@ -214,8 +283,8 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
             // Previews stay in the quiet style even while being "spoken" -
             // the dimming is what says their timing is estimated.
             child: l.start == current.start && !l.approx
-                ? _spoken(svc, l.text.trim(), size)
-                : _quiet(l.text.trim(), size),
+                ? _tappable(l, _spoken(svc, l.text.trim(), size), style)
+                : _tappable(l, _quiet(l.text.trim(), size), quietStyle),
           ),
       ],
     );
@@ -374,7 +443,11 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: LyricsService.instance,
+      animation: Listenable.merge([
+        LyricsService.instance,
+        LearningSettings.instance,
+        LearningController.instance,
+      ]),
       builder: (context, _) {
         final svc = LyricsService.instance;
         if (!svc.isOn || svc.readerOwns) return const SizedBox.shrink();
@@ -382,12 +455,17 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
           return const SizedBox.shrink();
         }
         _scaler = MediaQuery.textScalerOf(context);
+        final learning = _learning;
         final line = svc.current?.text.trim() ?? '';
         // The initial runway build shows its progress even when the playhead
         // is inside saved coverage - lines are held back until the gate opens.
         final showBuffer =
             line.isEmpty && (svc.buffering || svc.gateProgress != null);
-        if (line.isEmpty && !showBuffer) return const SizedBox.shrink();
+        // The learning bar stays up between sentences, so replaying the last
+        // one still works in the gap after it.
+        if (line.isEmpty && !showBuffer && !learning) {
+          return const SizedBox.shrink();
+        }
         final size = widget.compact ? svc.fontSize * 0.8 : svc.fontSize;
         final padH = widget.compact ? 14.0 : 18.0;
         // Starting the transcript, or plugging in headphones, is exactly when
@@ -400,6 +478,9 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
                 .addPostFrameCallback((_) => _revealPill());
           }
         }
+        final bar = learning
+            ? LearningBar(ink: _ink, compact: widget.compact)
+            : null;
 
         // Taking the cover: the card hides its artwork, so the transcript
         // paints nothing of its own and sits on the card's background.
@@ -407,25 +488,40 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
           return Positioned.fill(
             child: Stack(
               children: [
-                IgnorePointer(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: padH, vertical: widget.compact ? 10 : 14),
-                    child: LayoutBuilder(
-                      builder: (context, box) => Align(
-                        alignment: Alignment.topCenter,
-                        child: _switcher(showBuffer
-                            ? _waiting(context, svc)
-                            : _page(
-                                svc,
-                                box.maxWidth,
-                                box.maxHeight.isFinite ? box.maxHeight : 260,
-                                size)),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(padH, widget.compact ? 10 : 14,
+                      padH, bar != null ? 2 : (widget.compact ? 10 : 14)),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        // With the learning tools on, the words take taps
+                        // (they open the word sheet); otherwise a tap falls
+                        // through to play/pause on the cover.
+                        child: IgnorePointer(
+                          ignoring: !learning,
+                          child: LayoutBuilder(
+                            builder: (context, box) => Align(
+                              alignment: Alignment.topCenter,
+                              child: _switcher(showBuffer
+                                  ? _waiting(context, svc)
+                                  : line.isEmpty
+                                      ? const SizedBox.shrink()
+                                      : _page(
+                                          svc,
+                                          box.maxWidth,
+                                          box.maxHeight.isFinite
+                                              ? box.maxHeight
+                                              : 260,
+                                          size)),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      ?bar,
+                    ],
                   ),
                 ),
-                if (!widget.compact) ...[
+                if (!widget.compact && !learning) ...[
                   // Long press claims only the long press, so a plain tap
                   // still falls through to play/pause on the cover.
                   Positioned.fill(
@@ -451,6 +547,7 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
         return Positioned.fill(
           child: Stack(children: [
             IgnorePointer(
+            ignoring: !learning,
             child: Align(
               alignment: Alignment.bottomCenter,
               child: LayoutBuilder(
@@ -470,16 +567,24 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
                         ],
                       ),
                     ),
-                    child: _switcher(showBuffer
-                        ? _waiting(context, svc)
-                        : _page(svc, box.maxWidth - padH * 2, height * 0.6,
-                            size)),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _switcher(showBuffer
+                            ? _waiting(context, svc)
+                            : line.isEmpty
+                                ? const SizedBox.shrink()
+                                : _page(svc, box.maxWidth - padH * 2,
+                                    height * (bar != null ? 0.4 : 0.6), size)),
+                        ?bar,
+                      ],
+                    ),
                   );
                 },
               ),
             ),
           ),
-            if (!widget.compact) ...[
+            if (!widget.compact && !learning) ...[
               Positioned.fill(
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,

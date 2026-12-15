@@ -137,6 +137,20 @@ class TranscriptLineStore {
     return null;
   }
 
+  /// The last line with words that starts before [start], within [within]
+  /// seconds of it - the sentence before the one starting at [start].
+  TranscriptLine? lineBefore(String key, double start, {double within = 30}) {
+    final lines = _cache[key];
+    if (lines == null) return null;
+    TranscriptLine? out;
+    for (final l in lines) {
+      if (l.start >= start) break;
+      if (l.text.trim().isNotEmpty && !l.approx) out = l;
+    }
+    if (out == null || start - out.start > within) return null;
+    return out;
+  }
+
   /// Like [lineAt], but forgiving around the gaps Whisper's VAD leaves
   /// between segments: holds the previous line up to [holdAfter] seconds past
   /// its end, and shows the next line up to [preShow] seconds early - so

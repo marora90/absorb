@@ -57,18 +57,29 @@ class DictionaryResult {
 /// words in most languages (definitions written in English); the exact
 /// capitalization is tried first (German nouns), lowercase second.
 class DictionaryService {
-  static Future<DictionaryResult> lookup(String word) async {
+  /// [language] is a language code ("es"): when the word has an entry in that
+  /// language, only that language's meanings are kept, so a Spanish "con" is
+  /// not buried under the English "con".
+  static Future<DictionaryResult> lookup(String word, {String? language}) async {
     final clean = word.trim();
-    final result = await _fetch(clean);
+    final result = await _fetch(clean, language);
     if (result.status == DictionaryStatus.notFound &&
         clean != clean.toLowerCase()) {
-      final lower = await _fetch(clean.toLowerCase());
+      final lower = await _fetch(clean.toLowerCase(), language);
       if (lower.status == DictionaryStatus.found) return lower;
     }
     return result;
   }
 
-  static Future<DictionaryResult> _fetch(String word) async {
+  /// A word as it sits in a transcript ("¿Qué", "dijo,", "«Harry»") reduced
+  /// to what a dictionary knows it by. Inner apostrophes and hyphens stay.
+  static String cleanWord(String raw) {
+    final trimmed = raw.trim().replaceAll(
+        RegExp(r"^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$", unicode: true), '');
+    return trimmed;
+  }
+
+  static Future<DictionaryResult> _fetch(String word, [String? language]) async {
     try {
       final resp = await http.get(
         Uri.parse(
@@ -86,11 +97,14 @@ class DictionaryService {
         return DictionaryResult(DictionaryStatus.notFound, word);
       }
 
-      // English section first, other languages after in response order.
-      final keys = [
-        if (data.containsKey('en')) 'en',
-        ...data.keys.where((k) => k != 'en'),
-      ];
+      // English section first, other languages after in response order -
+      // or, for a learner, only the language being learned when it is there.
+      final keys = language != null && data[language] is List
+          ? [language]
+          : [
+              if (data.containsKey('en')) 'en',
+              ...data.keys.where((k) => k != 'en'),
+            ];
       final meanings = <DictionaryMeaning>[];
       for (final key in keys) {
         final section = data[key];

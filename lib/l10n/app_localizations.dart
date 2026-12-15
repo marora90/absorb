@@ -26914,6 +26914,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 added to upcoming releases} other{{count} added to upcoming releases}}'**
   String audibleSeriesBulkAdded(int count);
+
+  /// No description provided for @learnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language learning'**
+  String get learnTitle;
+
+  /// No description provided for @learnSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap words, replay sentences, translations and a vocabulary list'**
+  String get learnSettingsSubtitle;
+
+  /// No description provided for @learnEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning tools on the transcript'**
+  String get learnEnable;
+
+  /// No description provided for @learnEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a word in the live transcript to look it up and save it, replay or loop a sentence, and reveal its translation.'**
+  String get learnEnableHint;
+
+  /// No description provided for @learnPauseOnLookup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause while looking up a word'**
+  String get learnPauseOnLookup;
+
+  /// No description provided for @learnAlwaysTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Always show the translation'**
+  String get learnAlwaysTranslate;
+
+  /// No description provided for @learnAlwaysTranslateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: tap the translate button to reveal each sentence\'s translation, so you try to understand it first.'**
+  String get learnAlwaysTranslateHint;
+
+  /// No description provided for @learnBookLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language of your books'**
+  String get learnBookLanguage;
+
+  /// No description provided for @learnBookLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used when a book has no language tag and Whisper hasn\'t detected one yet.'**
+  String get learnBookLanguageHint;
+
+  /// No description provided for @learnLanguageUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get learnLanguageUnset;
+
+  /// No description provided for @learnTranslateInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate into'**
+  String get learnTranslateInto;
+
+  /// No description provided for @learnDeviceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get learnDeviceLanguage;
+
+  /// No description provided for @learnTranslationService.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation service'**
+  String get learnTranslationService;
+
+  /// No description provided for @learnServiceMyMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'MyMemory (free)'**
+  String get learnServiceMyMemory;
+
+  /// No description provided for @learnServiceLibre.
+  ///
+  /// In en, this message translates to:
+  /// **'LibreTranslate'**
+  String get learnServiceLibre;
+
+  /// No description provided for @learnServiceDeepl.
+  ///
+  /// In en, this message translates to:
+  /// **'DeepL'**
+  String get learnServiceDeepl;
+
+  /// No description provided for @learnMyMemoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Free, no account. Up to 5,000 characters a day, or 50,000 with an email address.'**
+  String get learnMyMemoryHint;
+
+  /// No description provided for @learnMyMemoryEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get learnMyMemoryEmail;
+
+  /// No description provided for @learnLibreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own LibreTranslate server, or a public one.'**
+  String get learnLibreHint;
+
+  /// No description provided for @learnLibreUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get learnLibreUrl;
+
+  /// No description provided for @learnApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get learnApiKey;
+
+  /// No description provided for @learnDeeplHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a DeepL API key. The free plan covers 500,000 characters a month.'**
+  String get learnDeeplHint;
+
+  /// No description provided for @learnPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentences you translate are sent to the service you pick. Word lookups go to Wiktionary.'**
+  String get learnPrivacyNote;
+
+  /// No description provided for @learnVocabList.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocabulary'**
+  String get learnVocabList;
+
+  /// No description provided for @learnVocabCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No saved words} =1{1 saved word} other{{count} saved words}}'**
+  String learnVocabCount(int count);
+
+  /// No description provided for @learnVocabEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a word in the live transcript and save it. It shows up here with its sentence.'**
+  String get learnVocabEmpty;
+
+  /// No description provided for @learnExportAnki.
+  ///
+  /// In en, this message translates to:
+  /// **'Export for Anki'**
+  String get learnExportAnki;
+
+  /// No description provided for @learnExportAnkiAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'With sentence audio'**
+  String get learnExportAnkiAudio;
+
+  /// No description provided for @learnExportAnkiNoAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Text only'**
+  String get learnExportAnkiNoAudio;
+
+  /// No description provided for @learnExporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Cutting audio clips: {done} of {total}'**
+  String learnExporting(int done, int total);
+
+  /// No description provided for @learnExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get learnExportFailed;
+
+  /// No description provided for @learnSaveWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Save word'**
+  String get learnSaveWord;
+
+  /// No description provided for @learnSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get learnSaved;
+
+  /// No description provided for @learnReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay sentence'**
+  String get learnReplay;
+
+  /// No description provided for @learnReplaySlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay slowly'**
+  String get learnReplaySlow;
+
+  /// No description provided for @learnLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop sentence'**
+  String get learnLoop;
+
+  /// No description provided for @learnShowTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show translation'**
+  String get learnShowTranslation;
+
+  /// No description provided for @learnHideTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide translation'**
+  String get learnHideTranslation;
+
+  /// No description provided for @learnTranslating.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating...'**
+  String get learnTranslating;
+
+  /// No description provided for @learnTranslateNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the language of your books in Language learning settings to translate.'**
+  String get learnTranslateNoSource;
+
+  /// No description provided for @learnTranslateNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the translation service in Language learning settings.'**
+  String get learnTranslateNotConfigured;
+
+  /// No description provided for @learnTranslateQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The translation service\'s daily limit is used up.'**
+  String get learnTranslateQuota;
+
+  /// No description provided for @learnTranslateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t translate this sentence.'**
+  String get learnTranslateFailed;
+
+  /// No description provided for @learnSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentence'**
+  String get learnSentence;
+
+  /// No description provided for @learnPlayFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from here'**
+  String get learnPlayFromHere;
+
+  /// No description provided for @learnWordDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from vocabulary'**
+  String get learnWordDeleted;
 }
 
 class _AppLocalizationsDelegate

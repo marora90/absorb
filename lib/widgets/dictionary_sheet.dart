@@ -95,7 +95,7 @@ class _DictionarySheetState extends State<_DictionarySheet> {
                           child: AdaptiveSpinner(strokeWidth: 2)),
                     )
                   else if (result.status == DictionaryStatus.found)
-                    ..._buildMeanings(result, cs, tt)
+                    ...buildDictionaryMeanings(result, cs, tt, onLookup: _lookupWord)
                   else ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -132,61 +132,63 @@ class _DictionarySheetState extends State<_DictionarySheet> {
       ),
     );
   }
+}
 
-  List<Widget> _buildMeanings(
-      DictionaryResult result, ColorScheme cs, TextTheme tt) {
-    final widgets = <Widget>[];
-    for (final m in result.meanings) {
-      final language = m.language;
-      final label = (language == null || language.isEmpty || language == 'English')
-          ? m.partOfSpeech
-          : '$language · ${m.partOfSpeech}';
+/// A found lookup's meanings, as the dictionary sheet lays them out. Tapping
+/// a synonym calls [onLookup] with it.
+List<Widget> buildDictionaryMeanings(DictionaryResult result, ColorScheme cs,
+  TextTheme tt, {ValueChanged<String>? onLookup}) {
+  final widgets = <Widget>[];
+  for (final m in result.meanings) {
+    final language = m.language;
+    final label = (language == null || language.isEmpty || language == 'English')
+        ? m.partOfSpeech
+        : '$language · ${m.partOfSpeech}';
+    widgets.add(Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 4),
+      child: Text(label,
+          style: tt.titleSmall?.copyWith(
+              color: cs.primary,
+              fontStyle: FontStyle.italic,
+              fontWeight: FontWeight.w600)),
+    ));
+    for (var i = 0; i < m.definitions.length; i++) {
+      final d = m.definitions[i];
       widgets.add(Padding(
-        padding: const EdgeInsets.only(top: 10, bottom: 4),
-        child: Text(label,
-            style: tt.titleSmall?.copyWith(
-                color: cs.primary,
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w600)),
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${i + 1}. ${d.definition}', style: tt.bodyMedium),
+            if (d.example != null && d.example!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(left: 16, top: 2),
+                child: Text('"${d.example}"',
+                    style: tt.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontStyle: FontStyle.italic)),
+              ),
+          ],
+        ),
       ));
-      for (var i = 0; i < m.definitions.length; i++) {
-        final d = m.definitions[i];
-        widgets.add(Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${i + 1}. ${d.definition}', style: tt.bodyMedium),
-              if (d.example != null && d.example!.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(left: 16, top: 2),
-                  child: Text('"${d.example}"',
-                      style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                          fontStyle: FontStyle.italic)),
-                ),
-            ],
-          ),
-        ));
-      }
-      if (m.synonyms.isNotEmpty) {
-        widgets.add(Padding(
-          padding: const EdgeInsets.only(top: 2, bottom: 6),
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final s in m.synonyms)
-                ActionChip(
-                  label: Text(s, style: tt.labelSmall),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => _lookupWord(s),
-                ),
-            ],
-          ),
-        ));
-      }
     }
-    return widgets;
+    if (m.synonyms.isNotEmpty) {
+      widgets.add(Padding(
+        padding: const EdgeInsets.only(top: 2, bottom: 6),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final s in m.synonyms)
+              ActionChip(
+                label: Text(s, style: tt.labelSmall),
+                visualDensity: VisualDensity.compact,
+                onPressed: onLookup == null ? null : () => onLookup(s),
+              ),
+          ],
+        ),
+      ));
+    }
   }
+  return widgets;
 }

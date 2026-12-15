@@ -15919,4 +15919,165 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get learnTitle => 'Language learning';
+
+  @override
+  String get learnSettingsSubtitle =>
+      'Tap words, replay sentences, translations and a vocabulary list';
+
+  @override
+  String get learnEnable => 'Learning tools on the transcript';
+
+  @override
+  String get learnEnableHint =>
+      'Tap a word in the live transcript to look it up and save it, replay or loop a sentence, and reveal its translation.';
+
+  @override
+  String get learnPauseOnLookup => 'Pause while looking up a word';
+
+  @override
+  String get learnAlwaysTranslate => 'Always show the translation';
+
+  @override
+  String get learnAlwaysTranslateHint =>
+      'Off: tap the translate button to reveal each sentence\'s translation, so you try to understand it first.';
+
+  @override
+  String get learnBookLanguage => 'Language of your books';
+
+  @override
+  String get learnBookLanguageHint =>
+      'Used when a book has no language tag and Whisper hasn\'t detected one yet.';
+
+  @override
+  String get learnLanguageUnset => 'Not set';
+
+  @override
+  String get learnTranslateInto => 'Translate into';
+
+  @override
+  String get learnDeviceLanguage => 'Device language';
+
+  @override
+  String get learnTranslationService => 'Translation service';
+
+  @override
+  String get learnServiceMyMemory => 'MyMemory (free)';
+
+  @override
+  String get learnServiceLibre => 'LibreTranslate';
+
+  @override
+  String get learnServiceDeepl => 'DeepL';
+
+  @override
+  String get learnMyMemoryHint =>
+      'Free, no account. Up to 5,000 characters a day, or 50,000 with an email address.';
+
+  @override
+  String get learnMyMemoryEmail => 'Email (optional)';
+
+  @override
+  String get learnLibreHint =>
+      'Your own LibreTranslate server, or a public one.';
+
+  @override
+  String get learnLibreUrl => 'Server address';
+
+  @override
+  String get learnApiKey => 'API key';
+
+  @override
+  String get learnDeeplHint =>
+      'Needs a DeepL API key. The free plan covers 500,000 characters a month.';
+
+  @override
+  String get learnPrivacyNote =>
+      'Sentences you translate are sent to the service you pick. Word lookups go to Wiktionary.';
+
+  @override
+  String get learnVocabList => 'Vocabulary';
+
+  @override
+  String learnVocabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saved words',
+      one: '1 saved word',
+      zero: 'No saved words',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnVocabEmpty =>
+      'Tap a word in the live transcript and save it. It shows up here with its sentence.';
+
+  @override
+  String get learnExportAnki => 'Export for Anki';
+
+  @override
+  String get learnExportAnkiAudio => 'With sentence audio';
+
+  @override
+  String get learnExportAnkiNoAudio => 'Text only';
+
+  @override
+  String learnExporting(int done, int total) {
+    return 'Cutting audio clips: $done of $total';
+  }
+
+  @override
+  String get learnExportFailed => 'Export failed';
+
+  @override
+  String get learnSaveWord => 'Save word';
+
+  @override
+  String get learnSaved => 'Saved';
+
+  @override
+  String get learnReplay => 'Replay sentence';
+
+  @override
+  String get learnReplaySlow => 'Replay slowly';
+
+  @override
+  String get learnLoop => 'Loop sentence';
+
+  @override
+  String get learnShowTranslation => 'Show translation';
+
+  @override
+  String get learnHideTranslation => 'Hide translation';
+
+  @override
+  String get learnTranslating => 'Translating...';
+
+  @override
+  String get learnTranslateNoSource =>
+      'Set the language of your books in Language learning settings to translate.';
+
+  @override
+  String get learnTranslateNotConfigured =>
+      'Set up the translation service in Language learning settings.';
+
+  @override
+  String get learnTranslateQuota =>
+      'The translation service\'s daily limit is used up.';
+
+  @override
+  String get learnTranslateFailed => 'Couldn\'t translate this sentence.';
+
+  @override
+  String get learnSentence => 'Sentence';
+
+  @override
+  String get learnPlayFromHere => 'Play from here';
+
+  @override
+  String get learnWordDeleted => 'Removed from vocabulary';
 }
